@@ -2,7 +2,7 @@
 
 ### Kernel Alignment Unlocks Stable Asynchronous RL with Importance Sampling
 
-[![Project Page](https://img.shields.io/badge/Project_Page-Website-76B900?style=for-the-badge)](https://hijkzzz.github.io/REINFORCE-Zero/)
+[![Project Page](https://img.shields.io/badge/Project_Page-Website-76B900?style=for-the-badge)](https://nvlabs.github.io/REINFORCE-Zero/)
 [![Demo Video](https://img.shields.io/badge/Demo_Video-YouTube-FF0000?logo=youtube&logoColor=white)](https://youtu.be/foYQ0mI3i6U)
 [![alphaXiv](https://img.shields.io/badge/alphaXiv-Paper-blue)](https://www.alphaxiv.org/pdf/2611.reinforce-zero-kernel-alignment-asynchronous-rl)
 [![ResearchGate](https://img.shields.io/badge/ResearchGate-Paper-00CCBB)](https://www.researchgate.net/publication/417364950_REINFORCE_Zero_Kernel_Alignment_Unlocks_Stable_Asynchronous_RL_with_Importance_Sampling)
