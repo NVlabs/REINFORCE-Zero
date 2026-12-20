@@ -18,13 +18,13 @@
 
 **Affiliations:** NVIDIA · Inferact
 
-[Project page](https://hijkzzz.github.io/REINFORCE-Zero/) · [Demo video](https://youtu.be/foYQ0mI3i6U) · [alphaXiv](https://www.alphaxiv.org/pdf/2611.reinforce-zero-kernel-alignment-asynchronous-rl) · [ResearchGate](https://www.researchgate.net/publication/417364950_REINFORCE_Zero_Kernel_Alignment_Unlocks_Stable_Asynchronous_RL_with_Importance_Sampling) · [Algorithm](./ALGORITHM.md) · [Agent skill](./skills/train-inference-consistency/SKILL.md) · [Molt](https://github.com/NVIDIA-NeMo/labs-molt) · [zero-mismatch-rl](https://github.com/Inferact/zero-mismatch-rl) · [Paper (PDF)](./REINFORCE-Zero.pdf)
+[Project page](https://nvlabs.github.io/REINFORCE-Zero/) · [Demo video](https://youtu.be/foYQ0mI3i6U) · [alphaXiv](https://www.alphaxiv.org/pdf/2611.reinforce-zero-kernel-alignment-asynchronous-rl) · [ResearchGate](https://www.researchgate.net/publication/417364950_REINFORCE_Zero_Kernel_Alignment_Unlocks_Stable_Asynchronous_RL_with_Importance_Sampling) · [Algorithm](./ALGORITHM.md) · [Agent skill](./skills/train-inference-consistency/SKILL.md) · [Molt](https://github.com/NVIDIA-NeMo/labs-molt) · [zero-mismatch-rl](https://github.com/Inferact/zero-mismatch-rl) · [Paper (PDF)](./REINFORCE-Zero.pdf)
 
 ## Kernel mismatch versus weight lag
 
 **Kernel mismatch produces sharp, hard-to-control corrections. With kernels aligned, ordinary IS controls the smoother discrepancy from weight lag.** Figure 1 shows the difference: standard-kernel Async IS develops an **83.33× rise in rollout-to-learner KL**, while REINFORCE Zero keeps KL flat at policy lags **2 and 8**<sup>†</sup> through **20,000 updates** and continues improving reasoning quality.
 
-[![Figure 1: reasoning accuracy and rollout-to-learner KL with standard and aligned kernels](./assets/figure1.579a15535751.png)](https://hijkzzz.github.io/REINFORCE-Zero/)
+[![Figure 1: reasoning accuracy and rollout-to-learner KL with standard and aligned kernels](./assets/figure1.579a15535751.png)](https://nvlabs.github.io/REINFORCE-Zero/)
 
 *Figure 1 from the paper. Left: five-benchmark macro pass@1 with an 8K response budget. Right: sampled rollout-to-learner KL. TII removes kernel mismatch, leaving weight lag for ordinary IS to correct.*
 
@@ -152,6 +152,6 @@ The paper applies this workflow across attention, MoE, and Mamba hybrid architec
   title   = {REINFORCE Zero: Kernel Alignment Unlocks Stable Asynchronous RL with Importance Sampling},
   author  = {Hu, Jian and Zhang, Hao and Zhang, Yifan and Xu, Binfeng and Shen, Ao and Zhang, Shaokun and Zou, Yunheng and Bai, Yan and Kautz, Jan and Dong, Yi},
   year    = {2026},
-  url     = {https://github.com/hijkzzz/REINFORCE-Zero}
+  url     = {https://github.com/NVlabs/REINFORCE-Zero}
 }
 ```

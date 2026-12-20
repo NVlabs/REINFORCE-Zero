@@ -3,7 +3,7 @@
 This directory contains the REINFORCE Zero project page, including its figures,
 math font, styles, and scripts.
 
-- Website: https://hijkzzz.github.io/REINFORCE-Zero/
+- Website: https://nvlabs.github.io/REINFORCE-Zero/
 
 ## Edit and preview
 
