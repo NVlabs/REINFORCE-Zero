@@ -26,10 +26,10 @@ $$
 A_i=R_i-\frac{1}{G}\sum_{j\in\mathcal G(i)}R_j.
 $$
 
-For a batch of $B$ responses, let $T_i$ count valid action tokens, $h_{it}$ be the history, and $a_{it}$ be the sampled action token. Use its recorded behavior probability in the ratio
+For a batch of $B$ responses, let $T_i$ count valid action tokens, $h_{it}$ be the history, and $a_{it}$ be the sampled action token. Use its recorded behavior probability in the importance weight
 
 $$
-w_{it}(\theta)=\frac{\pi_\theta(a_{it}\mid h_{it})}{\mu_i(a_{it}\mid h_{it})}
+w_{it}=\frac{\pi_\theta(a_{it}\mid h_{it})}{\mu_i(a_{it}\mid h_{it})}
 =\exp\!\left(\log\pi_\theta(a_{it}\mid h_{it})-\log\mu_i(a_{it}\mid h_{it})\right).
 $$
 
@@ -37,18 +37,19 @@ The sample-mean loss is
 
 $$
 \widehat{\mathcal L}(\theta)
-=-\frac{1}{B}\sum_{i=1}^{B}\frac{1}{T_i}\sum_{t=1}^{T_i}A_iw_{it}(\theta).
+=-\frac{1}{B}\sum_{i=1}^{B}\frac{1}{T_i}\sum_{t=1}^{T_i}
+\mathrm{sg}(w_{it})\,A_i\log\pi_\theta(a_{it}\mid h_{it}),
 $$
 
-Average over action tokens within each response, then over responses. Differentiate the learner numerator while holding advantages, recorded behavior probabilities, and response lengths fixed:
+where the stop-gradient $\mathrm{sg}$ holds the importance weight fixed. Average over action tokens within each response, then over responses. Differentiate $\log\pi_\theta$ while holding weights, advantages, recorded behavior probabilities, and response lengths fixed:
 
 $$
 \nabla_\theta\widehat{\mathcal L}
 =-\frac{1}{B}\sum_{i=1}^{B}\frac{1}{T_i}\sum_{t=1}^{T_i}
-A_iw_{it}(\theta)\nabla_\theta\log\pi_\theta(a_{it}\mid h_{it}).
+w_{it}A_i\nabla_\theta\log\pi_\theta(a_{it}\mid h_{it}).
 $$
 
-The main recipe uses unclipped ratios and no sequence or token rejection gates. It is the PPO/GRPO surrogate with a group-mean baseline and the ratio left unclipped.
+The main recipe uses unclipped weights and no sequence or token rejection gates. It is REINFORCE with a group-mean baseline and an unclipped importance weight; its gradient equals that of the unclipped PPO/GRPO surrogate.
 
 Token-level IS reweights conditional actions at recorded histories. TII brings rollout and learner policies closer by removing same-weight execution discrepancies.
 
@@ -163,9 +164,9 @@ Rollout workers, concurrently:
 Learner, for each batch:
     A = reward - mean reward within each prompt group
     log_pi = score sampled action tokens with the current learner
-    w = exp(log_pi - recorded behavior log-probabilities)
-    loss = -mean_responses(mean_action_tokens(A * w))
-    Differentiate through log_pi, keeping A and behavior data fixed.
+    w = stop_gradient(exp(log_pi - recorded behavior log-probabilities))
+    loss = -mean_responses(mean_action_tokens(w * A * log_pi))
+    Differentiate through log_pi, keeping w, A and behavior data fixed.
     Apply the optimizer update and refresh rollout snapshots periodically.
 ```
 

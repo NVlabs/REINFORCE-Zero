@@ -12,7 +12,7 @@
 
 **REINFORCE Zero enables stable asynchronous reinforcement learning with aligned kernels and unclipped token-level importance sampling.** Trainer–inference invariance (TII) removes numerical mismatch between rollout and learner execution; ordinary importance sampling corrects weight lag. The result is a simple recipe that sustains learning through **20,000 policy updates**, achieves **2.40× the training-step throughput** of synchronous training, and scales from mathematical reasoning to Python tools and visual computer use.
 
-**In plain terms.** In asynchronous RL, the rollout engine and the learner disagree on token probabilities for two reasons. Rollouts use older weights (*weight lag*). The two systems also run different GPU kernels, the low-level routines behind matrix multiplication, attention, and normalization, whose floating-point results differ even at identical weights (*kernel mismatch*). TII aligns the kernels so that both systems return the same token probabilities; *Zero* refers to this zero kernel mismatch. The importance ratio then corrects weight lag. The update is the PPO/GRPO surrogate with a group-mean baseline and an unclipped ratio, without sample-rejection gates.
+**In plain terms.** In asynchronous RL, the rollout engine and the learner disagree on token probabilities for two reasons. Rollouts use older weights (*weight lag*). The two systems also run different GPU kernels, the low-level routines behind matrix multiplication, attention, and normalization, whose floating-point results differ even at identical weights (*kernel mismatch*). TII aligns the kernels so that both systems return the same token probabilities; *Zero* refers to this zero kernel mismatch. The importance ratio then corrects weight lag. The update is REINFORCE with a group-mean baseline and an unclipped importance weight, without sample-rejection gates.
 
 **Authors:** Jian Hu, Hao Zhang, Yifan Zhang, Binfeng Xu, Ao Shen, Shaokun Zhang, Yunheng Zou, Yan Bai, Jan Kautz, Yi Dong
 
@@ -44,21 +44,25 @@ REINFORCE Zero addresses each directly:
 
 1. **Align execution with TII.** Batch-invariant kernels and matched forward computation produce matching token probabilities at identical weights and histories.
 2. **Correct weight lag with token IS.** Use the actual behavior log-probabilities recorded during generation.
-3. **Optimize a simple REINFORCE objective.** Combine group-mean advantages with per-response token averaging and unclipped importance ratios, without sample-rejection gates.
+3. **Optimize a simple REINFORCE objective.** Combine group-mean advantages with per-response token averaging and unclipped importance weights, without sample-rejection gates.
 
-For responses to the same prompt, the advantage and loss are
+For responses to the same prompt, the advantage, importance weight, and loss are
 
 ```math
 A_i=R_i-\frac{1}{G}\sum_{j\in\mathcal G(i)}R_j.
 ```
 
 ```math
-\widehat{\mathcal L}(\theta)
-=-\frac{1}{B}\sum_{i=1}^{B}\frac{1}{T_i}\sum_{t=1}^{T_i}
-A_i\frac{\pi_\theta(a_{it}\mid h_{it})}{\mu_i(a_{it}\mid h_{it})}.
+w_{it}=\frac{\pi_\theta(a_{it}\mid h_{it})}{\mu_i(a_{it}\mid h_{it})}.
 ```
 
-The learner differentiates through the numerator and averages over action tokens within each response, then over responses. See the [algorithm guide](./ALGORITHM.md) for the update and alignment workflow.
+```math
+\widehat{\mathcal L}(\theta)
+=-\frac{1}{B}\sum_{i=1}^{B}\frac{1}{T_i}\sum_{t=1}^{T_i}
+\mathrm{sg}(w_{it})\,A_i\log\pi_\theta(a_{it}\mid h_{it}).
+```
+
+The stop-gradient $\mathrm{sg}$ holds the importance weight fixed: the learner differentiates $\log\pi_\theta$ and averages over action tokens within each response, then over responses. The gradient equals that of the unclipped PPO/GRPO surrogate. See the [algorithm guide](./ALGORITHM.md) for the update and alignment workflow.
 
 ## Why TII unlocks importance sampling
 
